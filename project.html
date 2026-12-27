@@ -25,9 +25,10 @@ body{background:#F4F0EE}
 }
 @media (max-width: 480px){
   body{padding-bottom:78px}
-  .mobile-cta{display:flex;position:fixed;z-index:1000;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);box-shadow:0 -4px 18px rgba(35,28,25,.12);backdrop-filter:blur(8px)}
+  .mobile-cta{display:flex;position:fixed;z-index:1000;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);box-shadow:0 -4px 18px rgba(35,28,25,.12);backdrop-filter:blur(8px);transition:transform .2s ease,opacity .2s ease}
   .mobile-cta a{box-sizing:border-box;width:min(100%,456px);min-height:56px;margin:0 auto;display:flex;align-items:center;justify-content:center;border-radius:32px;background:#D7000F;color:#fff;text-decoration:none;font-size:18px;font-weight:900}
 }
+.mobile-cta.is-hidden{transform:translateY(110%);opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -136,6 +137,22 @@ document.querySelectorAll('section').forEach((section) => {
     });
   });
 });
+
+const mobileCta = document.querySelector('.mobile-cta');
+if (mobileCta && 'IntersectionObserver' in window) {
+  const visibleCtas = new Set();
+  const ctaObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) visibleCtas.add(entry.target);
+      else visibleCtas.delete(entry.target);
+    });
+    mobileCta.classList.toggle('is-hidden', visibleCtas.size > 0);
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('a[href="#plan"], a[href="#apply"]').forEach((link) => {
+    if (!mobileCta.contains(link)) ctaObserver.observe(link);
+  });
+}
 </script>
 </body>
 </html>
